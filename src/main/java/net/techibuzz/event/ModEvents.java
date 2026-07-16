@@ -4,9 +4,7 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.techibuzz.Unified;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -15,13 +13,8 @@ import java.util.List;
 public class ModEvents {
 
     public static void registerModEvents() {
-        Unified.LOGGER.info("[Unified] -> Registering events...");
-
-        // Player health set on join
+        // Set everyone's health to lowest among all to prevent "cheating" using logout
         ServerPlayerEvents.JOIN.register(player -> {
-            player.getAttributes().getInstance(Attributes.MAX_HEALTH).setBaseValue(10.0F);
-
-            // Set everyone's health to lowest among all to prevent "cheating" using logout
             if (player.level() instanceof ServerLevel level) {
                 List<Float> allPlayerHealths = new ArrayList<>();
                 level.getPlayers(Player::isAlive).forEach(serverPlayer -> allPlayerHealths.add(serverPlayer.getHealth()));
@@ -31,8 +24,8 @@ public class ModEvents {
             }
         });
 
-        // Share damage
-        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, damageTaken, blocked) -> {
+        // Share damage taken
+        ServerLivingEntityEvents.AFTER_DAMAGE.register((entity, source, baseDamageTaken, _, _) -> {
             if (entity instanceof ServerPlayer player) {
                 ServerLevel level = player.level();
 
@@ -45,7 +38,7 @@ public class ModEvents {
         });
 
         // Share death
-        ServerLivingEntityEvents.AFTER_DEATH.register((entity, damageSource) -> {
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, _) -> {
             if (entity instanceof ServerPlayer player) {
                 ServerLevel level = player.level();
 
